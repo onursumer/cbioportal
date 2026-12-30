@@ -17,6 +17,21 @@ spring.datasource.username=dummy
 spring.datasource.password=dummy
 spring.datasource.driver-class-name=com.clickhouse.jdbc.ClickHouseDriver
 
+# Uncomment to open the connection pool in read-only mode. This is needed when the ClickHouse user above is
+# read-only: by default the pool tries to switch each connection to read-write, the ClickHouse driver
+# refuses, and the application fails to start with "Cannot change the setting on a read-only connection".
+# Leave it commented out (and use a user that can write) if the application has to write to the database,
+# i.e. with dat.method=uuid or request-logging.enabled=true.
+#
+# Use "readonly = 2" for the ClickHouse user, not "readonly = 1". Both block writes, but 1 also rejects
+# the queries that have a SETTINGS clause (e.g. co-expression). To create a new read-only user:
+#   CREATE USER cbioportal_app IDENTIFIED BY '<password>' SETTINGS readonly = 2;
+#   GRANT SELECT ON <database>.* TO cbioportal_app;
+# To change an existing user (MODIFY SETTING keeps the user's other settings):
+#   ALTER USER <user> MODIFY SETTING readonly = 2;
+# Uncomment the property below before changing an existing user.
+#spring.datasource.hikari.read-only=true
+
 # this should normally be set to false. In some cases you could set this to true (e.g. for testing a feature of a newer release that is not related to the schema change in expected db version above):
 db.suppress_schema_version_mismatch_errors=false
 
